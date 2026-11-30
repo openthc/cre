@@ -1,7 +1,7 @@
 #!/usr/bin/env php
 <?php
 /**
- * OpenTHC Docker CRE Application Init
+ * OpenTHC Docker Service Init
  */
 
 _init_config();
@@ -9,14 +9,10 @@ _init_config();
 // Bootstrap OpenTHC Service
 $d = dirname(__DIR__);
 require_once("$d/boot.php");
-// require_once("$d/vendor/openthc/common/lib/docker.php");
 
-// Wait for Database
-$dsn = getenv('OPENTHC_DSN_MAIN');
-$dbc_main = new \Edoceo\Radix\DB\SQL($dsn);
-
-$dsn = getenv('OPENTHC_DSN_AUTH');
-$dbc_auth = new \Edoceo\Radix\DB\SQL($dsn);
+// Connect Database
+$dbc_main = new \Edoceo\Radix\DB\SQL(getenv('OPENTHC_DSN_MAIN'));
+$dbc_auth = new \Edoceo\Radix\DB\SQL(getenv('OPENTHC_DSN_AUTH'));
 
 $dsn = getenv('OPENTHC_DSN_CRE');
 $dbc_cre = new \Edoceo\Radix\DB\SQL($dsn);
@@ -169,14 +165,17 @@ function _init_config()
 
 	// Redis
 	$cfg['redis'] = [
-		'hostname' => 'rdb',
+		'hostname' => getenv('OPENTHC_REDIS_HOSTNAME'),
+		'origin' => getenv('OPENTHC_REDIS_ORIGIN'),
 	];
 
-	// $cfg['statsd'] = [
-	// 	'hostname' => '127.0.0.1',
-	// 	'host' => '127.0.0.1',
-	// 	'port' => 8192,
-	// ];
+	// Statsd
+	$cfg['statsd'] = [
+		'hostname' => getenv('OPENTHC_STATSD_HOSTNAME'),
+		'origin' => getenv('OPENTHC_STATSD_ORIGIN'),
+		'host' => getenv('OPENTHC_STATSD_HOST'),
+		'port' => getenv('OPENTHC_STATSD_PORT'),
+	];
 
 	// OpenTHC Services
 	$cfg['openthc'] = [
@@ -191,9 +190,12 @@ function _init_config()
 			'public' => getenv('OPENTHC_DIR_PUBLIC'),
 		],
 		'sso' => [
+			'id' => getenv('OPENTHC_SSO_ID'),
 			'origin' => getenv('OPENTHC_SSO_ORIGIN'),
-			'client-id' => getenv('OPENTHC_SSO_PUBLIC'),
-			'client-sk' => getenv('OPENTHC_SSO_SECRET'),
+			'public' => getenv('OPENTHC_SSO_PUBLIC'),
+			'scope' => 'contact company profile cre',
+			'oauth-client-id' => getenv('OPENTHC_CRE_PUBLIC'),
+			'oauth-client-sk' => getenv('OPENTHC_CRE_SECRET'),
 		]
 	];
 
