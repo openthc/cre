@@ -64,7 +64,7 @@ class Collect extends \OpenTHC\CRE\Controller\Base
 		$PC = [
 			'id' => $_POST['crop_collect_id'],
 		];
-		// Want Specific Plant Collect
+		// Want Specific Crop Collect
 		if ( ! empty($PC['id'])) {
 			// Lookup
 			$chk = $dbc->fetchRow('SELECT * FROM crop_collect WHERE id = ?', [ $PC['id'] ]);
@@ -105,12 +105,12 @@ class Collect extends \OpenTHC\CRE\Controller\Base
 			'qty' => max(0, floatval($_POST['qty'])),
 			'uom' => $_POST['uom'],
 		];
-		$dbc->insert('crop_collect_plant', $PCP);
+		$dbc->insert('crop_collect_crop', $PCP);
 
 		$sql = <<<SQL
 		UPDATE crop_collect
-		SET raw = (SELECT sum(qty) FROM crop_collect_plant WHERE crop_collect_id = :pc0 AND type = 'raw')
-		    , net = (SELECT sum(qty) FROM crop_collect_plant WHERE crop_collect_id = :pc0 AND type = 'net')
+		SET raw = (SELECT sum(qty) FROM crop_collect_crop WHERE crop_collect_id = :pc0 AND type = 'raw')
+		    , net = (SELECT sum(qty) FROM crop_collect_crop WHERE crop_collect_id = :pc0 AND type = 'net')
 		WHERE crop_collect.id = :pc0
 		SQL;
 		$arg = [ ':pc0' => $PC['id'] ];
